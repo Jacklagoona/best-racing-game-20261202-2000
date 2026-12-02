@@ -21,6 +21,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const gameTitle = 'Afterglow Circuit';
+const screenshotNames = readdirSync(join(here, 'screenshots'), { withFileTypes: true })
+  .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+  .map((entry) => entry.name);
+if (screenshotNames.length !== 3 && screenshotNames.length !== 4) {
+  throw new Error(`${gameTitle} requires exactly 3 or 4 screenshots; found ${screenshotNames.length}`);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -43,6 +50,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`Bundled ${gameTitle} with ${screenshotNames.length} screenshots to ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
